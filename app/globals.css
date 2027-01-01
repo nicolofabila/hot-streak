@@ -1,6 +1,6 @@
 @font-face { font-family: Pix; src: url(/fonts/jersey.woff2) format('woff2'); font-display: block; }
 :root { --u: 2px; --o: calc(var(--u) * .75); --ink: #2a1a2c; --page: #fff0cc; --slab: #f4dba4; --line: #b89060; --cream: #fffaf0; --creamlo: #ead4b0; --gold: #ffc830; --goldlo: #e08a18; --teal: #2c9a98; --teallo: #1c6870; --red: #e0442c; --redlo: #98242c; --dim: #84603c; --hot: #c8301c;
-  --bear: #c8a8f0; --burger: #ffc838; --king: #ffa8bc; --dolphin: #98e8c8; --all: #1c8c8c; }
+  --bear: #88d878; --burger: #ffc838; --king: #f87068; --dolphin: #78b8f8; --all: #1c8c8c; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--page); } html, body { height: 100%; overscroll-behavior: none; }
 body { color: var(--ink); font: 400 calc(var(--u) * 11) / .95 Pix, monospace; font-synthesis: none; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }

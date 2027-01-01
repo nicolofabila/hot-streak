@@ -60,15 +60,15 @@ def bear(a, t, flat):
     """Dozer: a bear who was promised this was a nap."""
     for x in (10, 34): ell(a, '7c4c34', [x, 3, x + 11, 14], shade=2); a.flat('e0a888', lambda d, c: d.ellipse([x + 3, 6, x + 8, 11], fill=c))
     box(a, '7c4c34', [13, 5, 42, 46], 11, shade=3)
-    a.shape('78b8e8', lambda d: d.rounded_rectangle([13, 31, 42, 46], 7, fill=1), shade=3)          # pyjamas
+    a.shape('48b050', lambda d: d.rounded_rectangle([13, 31, 42, 46], 7, fill=1), shade=3)          # pyjamas
     for x in (17, 22, 32, 37): dab(a, 'f4f8ff', [x, 32, x + 1, 44])
     poly(a, 'f4f8ff', [(20, 31), (35, 31), (28, 36), (27, 36)], shade=0, light=False)
-    for y in (39, 43): dab(a, 'ffd040', [27, y, 28, y + 1])
+    for y in (39, 43): dab(a, 'f4f8ff', [27, y, 28, y + 1])
     a.flat('d8a888', lambda d, c: d.rounded_rectangle([22, 8, 33, 13], 2, fill=c)); dab(a, 'ink', [26, 9, 29, 10], [27, 11, 28, 11])      # snout
     for x in (18, 34): dab(a, 'ink', [x, 10, x + 3, 10], [x, 9, x, 9], [x + 3, 9, x + 3, 9])        # the costume is asleep too
     person(a, 15, 'bear', flat)
     sway = round(math.sin(t))
-    poly(a, '78b8e8', [(20, 6), (22, 1), (30, 0), (40, 2), (46, 9 + sway), (43, 11 + sway), (37, 6), (35, 6)], shade=2, light=False)
+    poly(a, '48b050', [(20, 6), (22, 1), (30, 0), (40, 2), (46, 9 + sway), (43, 11 + sway), (37, 6), (35, 6)], shade=2, light=False)
     box(a, 'f4f8ff', [19, 5, 36, 7], 1, shade=0, light=False); ell(a, 'f4f8ff', [42, 9 + sway, 48, 15 + sway], shade=1, light=False)
 
 def burger(a, t, flat):
@@ -79,16 +79,16 @@ def burger(a, t, flat):
     poly(a, 'ffd840', [(13, 29), (42, 29), (38, 32), (34, 36), (30, 32), (24, 32), (20, 35), (17, 32)], shade=2, light=False)      # melted cheese
     a.shape('78c850', lambda d: [d.ellipse([10 + q * 6, 25 + (q + 1) % 2, 17 + q * 6, 30 + (q + 1) % 2], fill=1) for q in range(5)], shade=2, light=False)
     a.limb('fff0d0', [(28, 5), (28, 0)], 1)                                 # a flag on a toothpick
-    poly(a, 'f05848', [(30, 0), (39, 0), (36, 2), (39, 5), (30, 5)], shade=0, light=False)
+    poly(a, 'fff8f0', [(30, 0), (39, 0), (36, 2), (39, 5), (30, 5)], shade=0, light=False)
     a.shape('e09840', lambda d: (d.pieslice([10, 4, 45, 42], 180, 360, fill=1), d.rounded_rectangle([10, 20, 45, 27], 3, fill=1)), shade=3)      # top bun
     for x, y in ((20, 8), (26, 6), (33, 7), (14, 15), (39, 14), (13, 21), (40, 21)): dab(a, 'fff8e0', [x, y, x + 1, y + 1])
     person(a, 11, 'burger', flat)
 
 def king(a, t, flat):
     """Reggie: king of a cardboard castle, in a paper crown."""
-    poly(a, '289090', [(18, 24), (37, 24), (44, 46), (11, 46)], shade=4)   # robe, all stars
+    poly(a, 'b81c3c', [(18, 24), (37, 24), (44, 46), (11, 46)], shade=4)   # robe, all stars
     for x, y in ((16, 40), (37, 38), (20, 33), (34, 44), (25, 43)): dab(a, 'ffe070', [x, y, x + 2, y], [x + 1, y - 1, x + 1, y + 1])
-    box(a, '289090', [15, 9, 40, 32], 9, shade=3)
+    box(a, 'b81c3c', [15, 9, 40, 32], 9, shade=3)
     sway = round(math.sin(t))
     a.shape('fff8f0', lambda d: (d.rounded_rectangle([15, 20, 40, 32], 6, fill=1), d.polygon([(18, 28), (37, 28), (31 + sway, 43), (26 + sway, 43)], fill=1)), shade=2)      # a beard of cotton wool
     for x, y in ((21, 33), (30, 32), (26, 36), (29, 39)): dab(a, 'd0c8d8', [x, y, x + 2, y])
@@ -108,11 +108,11 @@ def dolphin(a, t, flat):
     person(a, 15, 'dolphin', flat)
     a.shape('78b8f0', lambda d: d.rounded_rectangle([21, 8, 34, 15], 3, fill=1), shade=2, light=False); dab(a, 'ink', [23, 12, 32, 12], [22, 11, 22, 11], [33, 11, 33, 11])      # beak
     for x, h in ((24, 1), (31, 1), (27, 0)): dab(a, 'c8f0ff', [x, h + abs(wag) // 2, x + 1, h + 2])        # spray
-    poly(a, 'ff6858', [(17, 31), (38, 31), (28, 38), (27, 38)], shade=2, light=False); box(a, 'ff6858', [26, 35, 29, 39], 1, shade=1, light=False)      # neckerchief
+    poly(a, 'ffffff', [(17, 31), (38, 31), (28, 38), (27, 38)], shade=2, light=False); box(a, 'ffffff', [26, 35, 29, 39], 1, shade=1, light=False)      # neckerchief
 
 PEOPLE = {'bear': ('f8d0b0', 'c86830'), 'burger': ('a86c48', '382030'), 'king': ('f4c8a0', '805038'), 'dolphin': ('dca070', '302838')}      # skin, leg hair
 # who: (drawing, sleeves, socks, shoes)
-CAST = {'bear': (bear, '78b8e8', 'ffd040', 'ff90b0'), 'burger': (burger, 'f0b058', 'f05848', 'ffffff'), 'king': (king, '289090', 'ffffff', '8858c8'), 'dolphin': (dolphin, '58a0e8', 'ffffff', 'ffd040')}
+CAST = {'bear': (bear, '48b050', 'f4f8ff', '308840'), 'burger': (burger, 'f0b058', 'ffffff', 'ffc838'), 'king': (king, 'b81c3c', 'ffffff', '881430'), 'dolphin': (dolphin, '58a0e8', 'ffffff', '3068b8')}
 
 def frame(name, pose):
     """pose 0 to 3 waddles toward you, 4 stands, 5 is flat out."""
