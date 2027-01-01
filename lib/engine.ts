@@ -1,13 +1,15 @@
 // Pure game rules. No I/O here: the clock and the randomness are passed in.
-export const MASCOTS = ['toaster', 'duck', 'cactus', 'jelly'] as const;
+export const MASCOTS = ['snag', 'ibis', 'bin', 'disco'] as const;
 export type Mascot = (typeof MASCOTS)[number];
-export const NAMES: Record<Mascot, string> = { toaster: 'Crumbs', duck: 'Waddle', cactus: 'Spike', jelly: 'Wobble' };
+export const NAMES: Record<Mascot, string> = { snag: 'Snag', ibis: 'Kevin', bin: 'Whiff', disco: 'Boogie' };
 export type Level = 'easy' | 'hard';
 export type Rng = () => number;
 
 export const LANES = 4;
 export const START = 3;
 export const FINISH = 14;         // rows 0 to 13, then the line
+/** Rows with a star in every lane. The line counts as the last one. */
+export const STARS = [2, 6, 10];
 export const RACES = 3;
 export const PULLED = 3;          // cards set aside unseen on every pass through the pile
 export const FOLD = 3;            // rows folded away on every reshuffle
@@ -31,8 +33,8 @@ export const OUTRO_MS = 3500;
 
 /* ---------- cards ---------- */
 
-export type Kind = 'run' | 'back' | 'trip' | 'spin' | 'left' | 'right' | 'up';
-export const KINDS: Kind[] = ['run', 'back', 'left', 'right', 'spin', 'trip', 'up'];
+export type Kind = 'run' | 'back' | 'trip' | 'spin' | 'left' | 'right' | 'up' | 'star';
+export const KINDS: Kind[] = ['run', 'back', 'left', 'right', 'spin', 'trip', 'up', 'star'];
 export type Card = { m: Mascot | 'all'; k: Kind; n: number };
 
 /** In every pile, so nobody starts without a hope. */
@@ -41,7 +43,8 @@ export const starters = (): Card[] => MASCOTS.map((m) => ({ m, k: 'run', n: 3 })
 export function otherCards(): Card[] {
   const out: Card[] = [];
   MASCOTS.forEach((m, i) => {
-    for (const n of [1, 2, 2, 3, 3, 4]) out.push({ m, k: 'run', n });
+    for (const n of [1, 2, 2, 3, 4]) out.push({ m, k: 'run', n });
+    out.push({ m, k: 'star', n: 0 });
     out.push({ m, k: 'back', n: 1 }, { m, k: 'trip', n: 0 }, { m, k: 'spin', n: 0 }, { m, k: 'up', n: 0 }, { m, k: i % 2 ? 'left' : 'right', n: 1 });
   });
   out.push({ m: 'all', k: 'run', n: 1 }, { m: 'all', k: 'run', n: 2 }, { m: 'all', k: 'trip', n: 0 }, { m: 'all', k: 'spin', n: 0 }, { m: 'all', k: 'up', n: 0 });
@@ -50,7 +53,7 @@ export function otherCards(): Card[] {
 
 export const cardText = (c: Card) => {
   const who = c.m === 'all' ? 'Everyone' : NAMES[c.m];
-  return `${who} ${{ run: `runs ${c.n}`, back: `backs up ${c.n}`, trip: 'trips', up: 'recovers', spin: 'turns around', left: 'veers left', right: 'veers right' }[c.k]}`;
+  return `${who} ${{ run: `runs ${c.n}`, back: `backs up ${c.n}`, trip: 'trips', up: 'recovers', star: 'dashes to a star', spin: 'turns around', left: 'veers left', right: 'veers right' }[c.k]}`;
 };
 
 /* ---------- the race ---------- */
@@ -74,6 +77,12 @@ export function lineUp(rng: Rng): Runner[] {
 /** Finishers fill the podium from the top. Anyone knocked out takes the lowest spot still open. */
 function home(runners: Runner[], r: Runner) { r.place = runners.filter((q) => q.place && !q.out).length + 1; r.pos = FINISH; r.down = false; r.dir = 1; }
 function knockOut(runners: Runner[], r: Runner) { r.place = MASCOTS.length - runners.filter((q) => q.out).length; r.out = true; }
+
+/** How far to the next star the way this runner is facing. None left means staying put. */
+export function toStar(r: Runner): number {
+  const ahead = r.dir > 0 ? [...STARS, FINISH].find((q) => q > r.pos) : STARS.findLast((q) => q < r.pos);
+  return ahead === undefined ? 0 : Math.abs(ahead - r.pos);
+}
 
 /** Plays one card. Changes the runners it is given. */
 export function playCard(runners: Runner[], card: Card, fold: number): Note[] {
@@ -100,6 +109,7 @@ export function playCard(runners: Runner[], card: Card, fold: number): Note[] {
     } else if (card.k === 'spin') { r.dir = r.dir === 1 ? -1 : 1; notes.push({ m: r.m, what: 'spin' }); }
     else if (card.k === 'left' || card.k === 'right') go(r, 1, r.dir, (card.k === 'left' ? -1 : 1) * r.dir);
     else if (card.k === 'up') { if (r.down || r.dir < 0) { r.down = false; r.dir = 1; notes.push({ m: r.m, what: 'up' }); } }
+    else if (card.k === 'star') go(r, Math.min(toStar(r), r.down ? 1 : FINISH), r.dir);
     else go(r, r.down ? 1 : card.n, card.k === 'back' ? -r.dir : r.dir);     // the fallen can only crawl
   }
   return notes;
@@ -151,8 +161,8 @@ export const PROPS = {
   twice: { text: 'Two finish on the same card', test: (r: Result) => r.steps.some((s) => s.notes.filter((n) => n.what === 'finish').length > 1) },
   falls: { text: 'There are four falls or more', test: (r: Result) => count(r, 'trip', 'bump') > 3 },
   lane: { text: 'The winner started in an outside lane', test: (r: Result) => [0, LANES - 1].includes(r.lineup.find((x) => x.m === r.order[0])!.lane) },
-  duel1: { text: 'Crumbs beats Waddle', test: (r: Result) => beats(r, 'toaster', 'duck') },
-  duel2: { text: 'Spike beats Wobble', test: (r: Result) => beats(r, 'cactus', 'jelly') },
+  duel1: { text: 'Snag beats Kevin', test: (r: Result) => beats(r, 'snag', 'ibis') },
+  duel2: { text: 'Whiff beats Boogie', test: (r: Result) => beats(r, 'bin', 'disco') },
 };
 export type PropId = keyof typeof PROPS;
 export type Prop = { id: PropId; yes: number; no: number };

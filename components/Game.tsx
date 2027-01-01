@@ -10,7 +10,7 @@ import { play, setSound, soundOn, type Tune } from './sound';
 import { Track, type Scene } from './Track';
 
 type Choice = { on: Mascot } | { prop: PropId; yes: boolean };
-const CARD_TUNE = { run: 'run', back: 'back', trip: 'fall', spin: 'spin', left: 'veer', right: 'veer', up: 'up' } as const;
+const CARD_TUNE = { run: 'run', back: 'back', trip: 'fall', spin: 'spin', left: 'veer', right: 'veer', up: 'up', star: 'star' } as const;
 const ORD = ['1st', '2nd', '3rd', '4th'];
 
 /** What a step sounds like, and what to shout about it. The result is only given away once it has been seen. */

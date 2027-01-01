@@ -19,6 +19,7 @@ const ICONS: Partial<Record<Card['k'], string>> = {
   spin: '..#.... .#####. ..#...# ......# #...#.. .#####. ....#..',
   left: '...#... ..###.. .#####. ...#... ...#... ...#### .......',
   right: '....... ...#### ...#... ...#... .#####. ..###.. ...#...',
+  star: '...#... ...#... ####### .#####. ..###.. .##.##. .#...#.',
   up: '...#... ..###.. .#####. ...#... ...#... ####### .......',
 };
 export function CardFace({ c, big }: { c: Card; big?: boolean }) {
@@ -71,12 +72,13 @@ export function Rules() {
       <p>The pile is open for all to see. Once the bets are in, everyone secretly adds one card from their hand, making 18.</p>
       <h3>3. Race</h3>
       <p>Three cards are set aside unseen. The rest are turned over one at a time.</p>
-      <Row c={{ m: 'toaster', k: 'run', n: 3 }}>Run that many spaces.</Row>
-      <Row c={{ m: 'duck', k: 'back', n: 1 }}>Step back, still facing the same way.</Row>
-      <Row c={{ m: 'cactus', k: 'left', n: 1 }}>Veer one lane over while moving 1 ahead.</Row>
-      <Row c={{ m: 'jelly', k: 'spin', n: 0 }}>Turn around. Now running goes the wrong way.</Row>
-      <Row c={{ m: 'toaster', k: 'trip', n: 0 }}>Fall over. The fallen crawl 1 space at a time, whatever the card says.</Row>
-      <Row c={{ m: 'duck', k: 'up', n: 0 }}>Recover: get back up and face the right way.</Row>
+      <Row c={{ m: 'snag', k: 'run', n: 3 }}>Run that many spaces.</Row>
+      <Row c={{ m: 'disco', k: 'star', n: 0 }}>Dash to the next star the way you are facing. Past the last star, that means the finish line. With no star ahead, stay put.</Row>
+      <Row c={{ m: 'ibis', k: 'back', n: 1 }}>Step back, still facing the same way.</Row>
+      <Row c={{ m: 'bin', k: 'left', n: 1 }}>Veer one lane over while moving 1 ahead.</Row>
+      <Row c={{ m: 'disco', k: 'spin', n: 0 }}>Turn around. Now running goes the wrong way.</Row>
+      <Row c={{ m: 'snag', k: 'trip', n: 0 }}>Fall over. The fallen crawl 1 space at a time, whatever the card says.</Row>
+      <Row c={{ m: 'ibis', k: 'up', n: 0 }}>Recover: get back up and face the right way.</Row>
       <Row c={{ m: 'all', k: 'run', n: 1 }}>Everyone does it, starting from the front.</Row>
       <p><b>Collisions.</b> Run into or through someone and they fall over.</p>
       <p><b>Knocked out.</b> Falling while already down, or leaving the track by the side or the back. They take the lowest podium spot still open.</p>

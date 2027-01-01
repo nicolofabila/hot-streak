@@ -21,7 +21,7 @@ Rooms are kept in memory locally, so no database is needed. `npm test` checks th
 
 ## Change the rules
 
-The numbers are at the top of `lib/engine.ts`: `TICKETS` and `BOLD_LOSS` (payouts), `START`, `FINISH` and `FOLD` (the track),
+The numbers are at the top of `lib/engine.ts`: `TICKETS` and `BOLD_LOSS` (payouts), `START`, `FINISH` and `FOLD` and `STARS` (the track),
 `starters` and `otherCards` (which cards exist) and `PROPS` (the side bets). Side bet prices are worked out by simulating each race.
 
 ## How it works

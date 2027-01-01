@@ -22,41 +22,56 @@ describe('cards', () => {
 
 describe('moving', () => {
   it('running into or through someone knocks them down', () => {
-    const r = [R('toaster', 0, 3), R('duck', 0, 4), R('cactus', 0, 6), R('jelly', 1, 5)];
-    e.playCard(r, C('toaster', 'run', 3), 0);
+    const r = [R('snag', 0, 3), R('ibis', 0, 4), R('bin', 0, 6), R('disco', 1, 5)];
+    e.playCard(r, C('snag', 'run', 3), 0);
     expect(r.map((x) => x.down)).toEqual([false, true, true, false]);
     expect(r[0].pos).toBe(6);
   });
   it('a second knock is the end, and takes the lowest open spot', () => {
-    const r = [R('toaster', 0, 3), R('duck', 0, 4, { down: true }), R('cactus', 1, 6, { down: true }), R('jelly', 2, 5)];
-    e.playCard(r, C('toaster', 'run', 1), 0);
+    const r = [R('snag', 0, 3), R('ibis', 0, 4, { down: true }), R('bin', 1, 6, { down: true }), R('disco', 2, 5)];
+    e.playCard(r, C('snag', 'run', 1), 0);
     expect([r[1].out, r[1].place]).toEqual([true, 4]);
-    e.playCard(r, C('cactus', 'trip'), 0);
+    e.playCard(r, C('bin', 'trip'), 0);
     expect([r[2].out, r[2].place]).toEqual([true, 3]);
   });
   it('the fallen crawl until they get up', () => {
-    const r = [R('duck', 0, 3, { down: true })];
-    e.playCard(r, C('duck', 'run', 4), 0);
+    const r = [R('ibis', 0, 3, { down: true })];
+    e.playCard(r, C('ibis', 'run', 4), 0);
     expect([r[0].pos, r[0].down]).toEqual([4, true]);
-    e.playCard(r, C('duck', 'spin'), 0);
-    e.playCard(r, C('duck', 'up'), 0);
+    e.playCard(r, C('ibis', 'spin'), 0);
+    e.playCard(r, C('ibis', 'up'), 0);
     expect([r[0].pos, r[0].down, r[0].dir]).toEqual([4, false, 1]);
   });
   it('turning round reverses everything, and off the back is out', () => {
-    const r = [R('duck', 0, 3)];
-    e.playCard(r, C('duck', 'spin'), 0);
-    e.playCard(r, C('duck', 'back', 2), 0);
+    const r = [R('ibis', 0, 3)];
+    e.playCard(r, C('ibis', 'spin'), 0);
+    e.playCard(r, C('ibis', 'back', 2), 0);
     expect(r[0].pos).toBe(5);
-    e.playCard(r, C('duck', 'run', 3), 3);
+    e.playCard(r, C('ibis', 'run', 3), 3);
     expect(r[0].out).toBe(true);
   });
   it('veering off the side is out', () => {
-    const r = [R('duck', 0, 3), R('jelly', 3, 3)];
+    const r = [R('ibis', 0, 3), R('disco', 3, 3)];
     e.playCard(r, C('all', 'left'), 0);
     expect([r[0].out, r[1].out, r[1].lane]).toEqual([true, false, 2]);
   });
+  it('a star card goes to the next star ahead, or nowhere', () => {
+    const r = [R('ibis', 0, 3)];
+    e.playCard(r, C('ibis', 'star'), 0);
+    expect(r[0].pos).toBe(6);
+    r[0].dir = -1;
+    e.playCard(r, C('ibis', 'star'), 0);
+    e.playCard(r, C('ibis', 'star'), 0);
+    expect([r[0].pos, r[0].out]).toEqual([2, false]);
+    Object.assign(r[0], { dir: 1, down: true });
+    e.playCard(r, C('ibis', 'star'), 0);
+    expect(r[0].pos).toBe(3);                          // crawling
+    Object.assign(r[0], { pos: 11, down: false });
+    e.playCard(r, C('ibis', 'star'), 0);
+    expect(r[0].place).toBe(1);
+  });
   it('crossing the line fills the podium from the top', () => {
-    const r = [R('duck', 0, 13), R('jelly', 1, 12)];
+    const r = [R('ibis', 0, 13), R('disco', 1, 12)];
     e.playCard(r, C('all', 'run', 2), 0);
     expect(r.map((x) => x.place)).toEqual([1, 2]);
   });
@@ -84,7 +99,7 @@ describe('betting', () => {
   it('refuses the wrong player and a side that is taken', () => {
     const { s, rng } = room(3);
     s.first = 1;
-    expect(() => e.act(s, 'p1', { type: 'bet', on: 'duck', bold: false }, 0, rng)).toThrow('not your turn');
+    expect(() => e.act(s, 'p1', { type: 'bet', on: 'ibis', bold: false }, 0, rng)).toThrow('not your turn');
     s.bets.push({ owner: 'b1', prop: s.props[0].id, yes: true, bold: false, double: false, pays: [4, 0] });
     s.first = 2;
     while (s.players[e.bettor(s)].id !== 'p1') s.first = (s.first + 1) % 3;

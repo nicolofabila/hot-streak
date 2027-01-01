@@ -1,10 +1,10 @@
-"""Draws the six quick reactions: Crumbs the toaster pulling faces. Run: python3 tools/make_emotes.py (needs Pillow)."""
+"""Draws the six quick reactions: Snag the sausage dog pulling faces. Run: python3 tools/make_emotes.py (needs Pillow)."""
 from pathlib import Path
 from PIL import Image
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'sprites'
 hx = lambda s: tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
-PAL = {k: hx(v) for k, v in dict(k='141428', a='ece8f0', b='e84838', d='b0a0c0', w='ffffff', t='d89848', y='f8dca0', c='70c8ff', p='ff78b0', m='701830').items()}
-HEAD = ["..ttt......ttt..", "..tyt......tyt..", ".bbbbbbbbbbbbbb."] + ["baaaaaaaaaaaaaad"] * 10 + [".dddddddddddddd."]
+PAL = {k: hx(v) for k, v in dict(k='141428', a='c87048', b='e89868', d='703020', w='ffffff', t='e0a020', y='ffd030', c='70c8ff', p='ff78b0', m='701830').items()}
+HEAD = ["....bbbbbbbb....", "..bbaaaaaaaabb..", ".ddaaaaaaaaaadd."] + ["dddaaaaaaaaaaddd"] * 7 + ["dd.aaaaaaaaaa.dd", "...aaaaaaaaaa...", "....aaaaaaaa...."]
 # 12 x 9 face, laid over the body
 FACES = {
  'laugh': "............ ..k......k.. .k.k....k.k. ............ .kkkkkkkkkk. .kwwwwwwwwk. ..kmmmmmmk.. ...kmppmk... ....kkkk....",
