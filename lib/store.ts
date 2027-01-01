@@ -4,10 +4,21 @@ import type { State } from './engine';
  * Rooms live in Redis because Vercel functions keep nothing between requests.
  * Writes are compare-and-set on the version, so two phones acting at once can never overwrite each other.
  */
-const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const { url, token } = findRedis(process.env);
 const TTL = 60 * 60 * 6;
 const key = (code: string) => `room:${code}`;
+
+/** Vercel can put a prefix on these names when the database is connected, so match on how they end. */
+export function findRedis(env: Record<string, string | undefined>): { url?: string; token?: string } {
+  for (const [u, t] of [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['REDIS_REST_URL', 'REDIS_REST_TOKEN']]) {
+    for (const name of Object.keys(env).sort((a, b) => a.length - b.length)) {
+      if (!name.endsWith(u)) continue;
+      const url = env[name]?.trim(), token = env[name.slice(0, -u.length) + t]?.trim();
+      if (url && token) return { url, token };
+    }
+  }
+  return {};
+}
 
 export class StoreError extends Error {}
 
@@ -33,7 +44,11 @@ async function redis(...cmd: (string | number)[]): Promise<unknown> {
 const memory: Map<string, string> = ((globalThis as { __rooms?: Map<string, string> }).__rooms ??= new Map());
 
 function check() {
-  if (!url && process.env.VERCEL) throw new StoreError('Multiplayer needs a Redis database: add one in Vercel, then redeploy');
+  if (url || !process.env.VERCEL) return;
+  const other = Object.keys(process.env).some((k) => k.endsWith('REDIS_URL') || k.endsWith('KV_URL'));
+  throw new StoreError(other
+    ? 'This database is the wrong type: connect Upstash for Redis in Vercel, then redeploy'
+    : 'No database found in this deployment: connect Upstash for Redis in Vercel, then redeploy');
 }
 
 export async function load(code: string): Promise<State | null> {
