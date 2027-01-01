@@ -19,7 +19,7 @@ export const MAX_PLAYERS = 9;
 export const START_COINS = 10;
 export const BOLD_LOSS = 5;
 /** First, second and third place. The first ticket taken on a mascot is the best one. */
-export const TICKETS: [number, number, number][] = [[10, 7, 5], [8, 6, 3], [7, 4, 2], [5, 3, 2]];
+export const TICKETS: [number, number, number][] = [[10, 7, 5], [8, 5, 3], [6, 4, 2]];
 
 export const NUDGE_MS = 60_000;
 export const SUMMARY_MS = 60_000;
@@ -42,15 +42,15 @@ export function otherCards(): Card[] {
   const out: Card[] = [];
   MASCOTS.forEach((m, i) => {
     for (const n of [1, 2, 2, 3, 3, 4]) out.push({ m, k: 'run', n });
-    out.push({ m, k: 'back', n: 1 }, { m, k: 'trip', n: 0 }, { m, k: 'spin', n: 0 }, { m, k: 'up', n: 2 }, { m, k: i % 2 ? 'left' : 'right', n: 1 });
+    out.push({ m, k: 'back', n: 1 }, { m, k: 'trip', n: 0 }, { m, k: 'spin', n: 0 }, { m, k: 'up', n: 0 }, { m, k: i % 2 ? 'left' : 'right', n: 1 });
   });
-  out.push({ m: 'all', k: 'run', n: 1 }, { m: 'all', k: 'run', n: 2 }, { m: 'all', k: 'trip', n: 0 }, { m: 'all', k: 'spin', n: 0 }, { m: 'all', k: 'up', n: 1 });
+  out.push({ m: 'all', k: 'run', n: 1 }, { m: 'all', k: 'run', n: 2 }, { m: 'all', k: 'trip', n: 0 }, { m: 'all', k: 'spin', n: 0 }, { m: 'all', k: 'up', n: 0 });
   return out;
 }
 
 export const cardText = (c: Card) => {
   const who = c.m === 'all' ? 'Everyone' : NAMES[c.m];
-  return `${who} ${{ run: `runs ${c.n}`, back: `backs up ${c.n}`, trip: 'trips', up: `gets up, runs ${c.n}`, spin: 'turns around', left: 'veers left', right: 'veers right' }[c.k]}`;
+  return `${who} ${{ run: `runs ${c.n}`, back: `backs up ${c.n}`, trip: 'trips', up: 'recovers', spin: 'turns around', left: 'veers left', right: 'veers right' }[c.k]}`;
 };
 
 /* ---------- the race ---------- */
@@ -99,10 +99,8 @@ export function playCard(runners: Runner[], card: Card, fold: number): Note[] {
       if (r.down) out(r); else { r.down = true; notes.push({ m: r.m, what: 'trip' }); }
     } else if (card.k === 'spin') { r.dir = r.dir === 1 ? -1 : 1; notes.push({ m: r.m, what: 'spin' }); }
     else if (card.k === 'left' || card.k === 'right') go(r, 1, r.dir, (card.k === 'left' ? -1 : 1) * r.dir);
-    else {
-      if (card.k === 'up' && r.down) { r.down = false; notes.push({ m: r.m, what: 'up' }); }
-      go(r, r.down ? 1 : card.n, card.k === 'back' ? -r.dir : r.dir);     // the fallen can only crawl
-    }
+    else if (card.k === 'up') { if (r.down || r.dir < 0) { r.down = false; r.dir = 1; notes.push({ m: r.m, what: 'up' }); } }
+    else go(r, r.down ? 1 : card.n, card.k === 'back' ? -r.dir : r.dir);     // the fallen can only crawl
   }
   return notes;
 }
@@ -149,6 +147,10 @@ export const PROPS = {
   bump: { text: 'Someone is bowled over', test: (r: Result) => count(r, 'bump') > 0 },
   long: { text: 'The pile is shuffled twice', test: (r: Result) => r.steps.filter((s) => !s.card).length > 1 },
   clean: { text: 'The winner never falls', test: (r: Result) => !r.steps.some((s) => s.notes.some((n) => n.m === r.order[0] && (n.what === 'trip' || n.what === 'bump'))) },
+  spin: { text: 'The winner turned around', test: (r: Result) => r.steps.some((s) => s.notes.some((n) => n.m === r.order[0] && n.what === 'spin')) },
+  twice: { text: 'Two finish on the same card', test: (r: Result) => r.steps.some((s) => s.notes.filter((n) => n.what === 'finish').length > 1) },
+  falls: { text: 'There are four falls or more', test: (r: Result) => count(r, 'trip', 'bump') > 3 },
+  lane: { text: 'The winner started in an outside lane', test: (r: Result) => [0, LANES - 1].includes(r.lineup.find((x) => x.m === r.order[0])!.lane) },
   duel1: { text: 'Crumbs beats Waddle', test: (r: Result) => beats(r, 'toaster', 'duck') },
   duel2: { text: 'Spike beats Wobble', test: (r: Result) => beats(r, 'cactus', 'jelly') },
 };

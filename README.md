@@ -30,6 +30,6 @@ The numbers are at the top of `lib/engine.ts`: `TICKETS` and `BOLD_LOSS` (payout
 - `lib/store.ts`: saves rooms to Redis. Each save checks the version, so simultaneous taps cannot overwrite each other. Rooms expire after 6 hours without a change.
 - `app/api/rooms`: the server. It runs the whole race once every card is in, and every screen plays it back from the same start time.
 - `components`: the screens. Each one asks for updates once a second while visible; those requests also play bot turns and expired timers.
-- `tools`: the scripts that draw the mascots, player characters and reactions.
+- `tools`: the scripts that draw the mascots, player characters and reactions. Run `smooth.py` last.
 
-Fonts: Press Start 2P and Silkscreen, under the licences in `public/fonts`.
+Font: Jersey 10, under the licence in `public/fonts`.

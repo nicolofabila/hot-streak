@@ -19,14 +19,14 @@ const ICONS: Partial<Record<Card['k'], string>> = {
   spin: '..#.... .#####. ..#...# ......# #...#.. .#####. ....#..',
   left: '...#... ..###.. .#####. ...#... ...#... ...#### .......',
   right: '....... ...#### ...#... ...#... .#####. ..###.. ...#...',
-  up: '...#... ..###.. .##.##. ##.#.## ..###.. .##.##. ##...##',
+  up: '...#... ..###.. .#####. ...#... ...#... ####### .......',
 };
 export function CardFace({ c, big }: { c: Card; big?: boolean }) {
   const icon = ICONS[c.k];
   return (
     <span className={`pc ${c.m} ${big ? 'big' : ''}`} role="img" aria-label={cardText(c)}>
       {c.m === 'all' ? <b className="all">ALL</b> : <Pic m={c.m} />}
-      {icon ? <svg viewBox="0 0 7 7" shapeRendering="crispEdges">{icon.split(' ').flatMap((r, y) => [...r].map((q, x) => q === '#' && <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />))}</svg>
+      {icon ? <i className="sym"><svg viewBox="0 0 7 7" shapeRendering="crispEdges">{icon.split(' ').flatMap((r, y) => [...r].map((q, x) => q === '#' && <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />))}</svg></i>
         : <b>{c.k === 'back' ? `-${c.n}` : `+${c.n}`}</b>}
     </span>
   );
@@ -75,8 +75,8 @@ export function Rules() {
       <Row c={{ m: 'duck', k: 'back', n: 1 }}>Step back, still facing the same way.</Row>
       <Row c={{ m: 'cactus', k: 'left', n: 1 }}>Veer one lane over while moving 1 ahead.</Row>
       <Row c={{ m: 'jelly', k: 'spin', n: 0 }}>Turn around. Now running goes the wrong way.</Row>
-      <Row c={{ m: 'toaster', k: 'trip', n: 0 }}>Fall over. The fallen crawl 1 space at a time.</Row>
-      <Row c={{ m: 'duck', k: 'up', n: 2 }}>Get up if down, then run.</Row>
+      <Row c={{ m: 'toaster', k: 'trip', n: 0 }}>Fall over. The fallen crawl 1 space at a time, whatever the card says.</Row>
+      <Row c={{ m: 'duck', k: 'up', n: 0 }}>Recover: get back up and face the right way.</Row>
       <Row c={{ m: 'all', k: 'run', n: 1 }}>Everyone does it, starting from the front.</Row>
       <p><b>Collisions.</b> Run into or through someone and they fall over.</p>
       <p><b>Knocked out.</b> Falling while already down, or leaving the track by the side or the back. They take the lowest podium spot still open.</p>

@@ -1,11 +1,15 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { FINISH, LANES, MASCOTS, type Mascot, type Runner, type Step } from '@/lib/engine';
+import { FINISH, FOLD, LANES, MASCOTS, type Mascot, type Runner, type Step } from '@/lib/engine';
 
-export const W = 195, H = 116;
-const X0 = 9, CELL = 12, TOP = 36, LANE = 18, S = 20;
-const LINE = X0 + FINISH * CELL;
-const SHIRTS = ['#e05040', '#f8c830', '#48b868', '#5090f0', '#e880b0', '#f0e8d8', '#8860c8'];
+export const W = 390, H = 244;
+const X0 = 18, CELL = 24, TOP = 84, LANE = 34, S = 48;
+const LINE = X0 + FINISH * CELL, FOOT = TOP + LANES * LANE;
+const SHIRTS = ['#e84838', '#ffc020', '#40b058', '#5888f0', '#f070a8', '#fffaf0', '#8860d0', '#f08028'];
+const SKINS = ['#f8d0a0', '#e0a070', '#a06840', '#704428'], HAIR = ['#3a2430', '#8a4a20', '#f0c050', '#58303c'];
+const INK = '#2a1a2c';
+/** A repeatable jumble, so the same fans sit in the same seats. */
+const jumble = (n: number) => Math.abs(Math.floor(Math.sin(n * 12.9898) * 43758.5453));
 
 let sheets: Promise<Record<Mascot, HTMLImageElement>> | null = null;
 const loadSheets = () => (sheets ??= Promise.all(MASCOTS.map((m) => new Promise<[Mascot, HTMLImageElement]>((ok, no) => {
@@ -17,28 +21,43 @@ export type Scene = { from: Runner[]; step: Step | null; fold: number; t: number
 
 function draw(c: CanvasRenderingContext2D, imgs: Record<Mascot, HTMLImageElement>, s: Scene, now: number) {
   const box = (col: string, x: number, y: number, w: number, h: number) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
-  box('#1c1c40', 0, 0, W, H);
-  // the crowd
-  for (let row = 0; row < 4; row++) for (let i = 0; i < 34; i++) {
-    const n = i * 3 + row * 5 + ((i * i) % 5), hop = s.cheer ? (Math.floor(now / 130) + n) % 3 === 0 : (Math.floor(now / 500) + n) % 9 === 0;
-    const x = i * 6 - (row % 2) * 3, y = 4 + row * 7 - (hop ? 2 : 0);
-    box(SHIRTS[n % 7], x, y + 3, 5, 6); box(n % 3 ? '#e8b890' : '#a87050', x + 1, y, 3, 3);
+  // sky, flags and the stand
+  box('#78c8f0', 0, 0, W, H);
+  for (let i = 0; i < 20; i++) { const y = 2 + Math.round(Math.sin((i / 20) * Math.PI * 4) ** 2 * 3), f = SHIRTS[i % 5]; for (let k = 0; k < 5; k++) box(f, i * 20 + 4 + k, y + k * 2 - 1, 10 - k * 2, 2); box(INK, i * 20, y - 2, 20, 1); }
+  for (let row = 0; row < 4; row++) {
+    const y0 = 20 + row * 13;
+    box(row % 2 ? '#c8a078' : '#d8b48c', 0, y0 + 2, W, 20);
+    for (let i = 0; i < 33; i++) {
+      const n = jumble(i + row * 40), hop = s.cheer ? (Math.floor(now / 120) + n) % 3 === 0 : (Math.floor(now / 450) + n) % 11 === 0;
+      if (n % 13 === 0) continue;                       // an empty seat
+      const x = i * 12 - (row % 2) * 6 + (n % 3) - 1, y = y0 - (hop ? 4 : 0), skin = SKINS[(n >> 3) % 4], shirt = SHIRTS[(n >> 5) % 8];
+      box(INK, x - 1, y + 8, 11, 12); box(shirt, x, y + 9, 9, 11); box('#00000028', x + 7, y + 9, 2, 11);
+      box(INK, x + 1, y - 1, 7, 10); box(skin, x + 2, y + 1, 5, 7); box(HAIR[(n >> 7) % 4], x + 2, y, 5, n % 2 ? 2 : 3);
+      box(INK, x + 3, y + 4, 1, 1); box(INK, x + 5, y + 4, 1, 1);
+      if (hop) { box(skin, x - 2, y + 2, 2, 8); box(skin, x + 9, y + 2, 2, 8); box('#a03040', x + 3, y + 6, 3, 1); }
+    }
   }
-  box('#141428', 0, 31, W, 5); for (let x = 2; x < W; x += 12) box('#f8d048', x, 33, 6, 1);
+  // hoardings
+  box(INK, 0, 71, W, 13);
+  for (let i = 0; i < 7; i++) { const x = i * 56 - 1; box(['#ffc830', '#fffaf0', '#2c9a98'][i % 3], x + 1, 72, 54, 10); for (let k = 0; k < 5; k++) box(['#e0442c', '#5888f0', '#fffaf0'][i % 3], x + 8 + k * 8, 75 + (k % 2) * 2, 6, 3); }
   // the track
-  box('#c85040', 0, TOP, W, LANES * LANE);
-  for (let r = 0; r < FINISH; r += 2) box('#d86048', X0 + r * CELL, TOP, CELL, LANES * LANE);
-  for (let l = 1; l < LANES; l++) for (let x = X0; x < LINE; x += 6) box('#f8c8a0', x, TOP + l * LANE - 1, 3, 1);
-  for (let x = 0; x < 2; x++) for (let y = 0; y < (LANES * LANE) / 4; y++) box((x + y) % 2 ? '#ffffff' : '#141428', LINE + x * 4, TOP + y * 4, 4, 4);
-  box('#2a8068', LINE + 8, TOP, W - LINE, LANES * LANE);
-  box('#141428', 0, TOP + LANES * LANE, W, 8); box('#2a8068', 0, TOP + LANES * LANE + 1, W, 7);
-  // the part that has folded up
-  const before = s.step && !s.step.card ? Math.max(0, s.step.fold - 3) : s.fold;
+  box('#d85a40', 0, TOP, W, FOOT - TOP);
+  for (let r = 0; r < FINISH; r += 2) box('#e06a4c', X0 + r * CELL, TOP, CELL, FOOT - TOP);
+  for (let n = 0; n < 260; n++) box(n % 2 ? '#c44c36' : '#ee8060', jumble(n) % W, TOP + (jumble(n + 999) % (FOOT - TOP)), 2, 1);
+  for (let l = 1; l < LANES; l++) box('#ffe8d0', 0, TOP + l * LANE - 1, LINE, 2);
+  for (let r = 1; r < FINISH; r++) for (let l = 0; l < LANES; l++) box('#ffe8d0', X0 + r * CELL, TOP + l * LANE + LANE / 2 - 1, 1, 3);
+  box(INK, LINE - 1, TOP, 18, FOOT - TOP);
+  for (let x = 0; x < 2; x++) for (let y = 0; y < (FOOT - TOP) / 8; y++) box((x + y) % 2 ? '#fffaf0' : INK, LINE + x * 8, TOP + y * 8, 8, 8);
+  box('#48a850', LINE + 17, TOP, W - LINE, FOOT - TOP);
+  box(INK, 0, FOOT, W, 2); box('#48a850', 0, FOOT + 2, W, H - FOOT); for (let x = 0; x < W; x += 48) box('#58b85c', x, FOOT + 2, 24, H - FOOT);
+  // the part that has folded up: the mat's canvas underside, rolled over at the edge
+  const before = s.step && !s.step.card ? Math.max(0, s.step.fold - FOLD) : s.fold;
   const edge = X0 + (before + (s.fold - before) * Math.min(1, s.t * 1.6)) * CELL;
   if (s.fold > 0) {
-    box('#1c1c40', 0, TOP, edge, LANES * LANE);
-    for (let y = 0; y < LANES * LANE; y += 6) box('#28285a', ((y / 6) % 2) * 6, TOP + y, Math.max(0, edge - 8), 3);
-    box('#141428', edge - 7, TOP, 8, LANES * LANE); box('#983848', edge - 6, TOP, 6, LANES * LANE); box('#f0907a', edge - 5, TOP, 2, LANES * LANE);
+    box('#48a850', 0, TOP, edge, FOOT - TOP); for (let y = 0; y < FOOT - TOP; y += 16) box('#58b85c', 0, TOP + y, edge, 8);
+    box('#00000030', edge - 28, TOP + 4, 32, FOOT - TOP - 2);
+    box(INK, edge - 25, TOP - 2, 26, FOOT - TOP + 4);
+    ['#a87850', '#d8b080', '#f0d0a0', '#e0b888', '#c09060', '#906040'].forEach((f, k) => box(f, edge - 24 + k * 4, TOP - 1, 4, FOOT - TOP + 2));
   }
   // the mascots, furthest lane first
   const list = s.from.map((a) => {
@@ -49,21 +68,21 @@ function draw(c: CanvasRenderingContext2D, imgs: Record<Mascot, HTMLImageElement
     if (a.out) continue;
     const go = Math.max(0, Math.min(1, s.t)), moving = go > 0 && go < 1 && (a.pos !== b.pos || a.lane !== b.lane) && !a.place;
     // Off the track means off the picture; those already home wait on the grass.
-    const at = (r: Runner) => ({ x: r.place && !r.out ? W - S + 1 : X0 + r.pos * CELL + CELL / 2 - S / 2, y: TOP + r.lane * LANE - 3 });
+    const at = (r: Runner) => ({ x: r.place && !r.out ? W - S + 1 : X0 + r.pos * CELL + CELL / 2 - S / 2, y: TOP + r.lane * LANE + LANE - S - 1 });
     const p = at(a), q = at(b);
     let x = p.x + (q.x - p.x) * go, y = p.y + (q.y - p.y) * go;
-    let frame = moving ? Math.floor(now / 90) % 2 : 0, dir = go > 0.5 ? b.dir : a.dir;
+    let frame = moving ? Math.floor(now / 70) % 4 : 4, dir = go > 0.5 ? b.dir : a.dir;
     const knocked = notes.includes('trip') || notes.includes('bump') || notes.includes('out') || notes.includes('folded');
-    if (notes.includes('up') ? go < 0.15 : a.down || (knocked && go > 0.6)) frame = 2;
+    if (notes.includes('up') ? go < 0.15 : a.down || (knocked && go > 0.6)) frame = 5;
     if (notes.includes('spin') && go < 1) dir = Math.floor(now / 90) % 2 ? 1 : -1;
-    if (moving && frame !== 2) y -= Math.abs(Math.sin(go * Math.PI * Math.max(1, Math.abs(b.pos - a.pos)))) * 4;
-    if (b.out && go > 0.6) { const f = (go - 0.6) / 0.4; if (f >= 1) continue; y -= f * 70; x += Math.sin(f * 9) * 4; frame = Math.floor(now / 70) % 3; }
-    if (b.place === 1 && !b.out && go >= 1) y -= Math.floor(now / 160) % 2 * 2;
-    box('#14142855', x + 4, y + S - 1, 12, 2);
+    if (moving && frame !== 5) y -= Math.abs(Math.sin(go * Math.PI * Math.max(1, Math.abs(b.pos - a.pos)))) * 6;
+    if (b.out && go > 0.6) { const f = (go - 0.6) / 0.4; if (f >= 1) continue; y -= f * 150; x += Math.sin(f * 9) * 10; frame = Math.floor(now / 80) % 2 ? 5 : 1; }
+    if (b.place === 1 && !b.out && go >= 1) y -= Math.floor(now / 160) % 2 * 4;
+    box('#2a1a2c48', x + 8, TOP + b.lane * LANE + LANE - 4, 32, 4);
     c.save(); c.translate(Math.round(x) + (dir < 0 ? S : 0), Math.round(y)); c.scale(dir, 1);
     c.drawImage(imgs[a.m], frame * S, 0, S, S, 0, 0, S, S); c.restore();
     // stars over anyone who is down
-    if (frame === 2 && !b.out) for (let i = 0; i < 3; i++) box('#f8d048', x + 9 + Math.cos(now / 160 + i * 2.1) * 7, y + 3 + Math.sin(now / 160 + i * 2.1) * 2, 2, 2);
+    if (frame === 5 && !b.out) for (let i = 0; i < 3; i++) { const sx = x + 24 + Math.cos(now / 160 + i * 2.1) * 16, sy = y + 6 + Math.sin(now / 160 + i * 2.1) * 4; box(INK, sx - 2, sy - 1, 6, 4); box('#ffd840', sx - 1, sy, 4, 2); }
   }
 }
 

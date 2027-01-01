@@ -38,8 +38,9 @@ describe('moving', () => {
     const r = [R('duck', 0, 3, { down: true })];
     e.playCard(r, C('duck', 'run', 4), 0);
     expect([r[0].pos, r[0].down]).toEqual([4, true]);
-    e.playCard(r, C('duck', 'up', 2), 0);
-    expect([r[0].pos, r[0].down]).toEqual([6, false]);
+    e.playCard(r, C('duck', 'spin'), 0);
+    e.playCard(r, C('duck', 'up'), 0);
+    expect([r[0].pos, r[0].down, r[0].dir]).toEqual([4, false, 1]);
   });
   it('turning round reverses everything, and off the back is out', () => {
     const r = [R('duck', 0, 3)];

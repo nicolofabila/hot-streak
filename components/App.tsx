@@ -15,7 +15,7 @@ function useFit() {
   useEffect(() => {
     const fit = () => {
       const root = document.documentElement, w = root.clientWidth, h = window.innerHeight;
-      const tall = Math.min(w / 195, h / 380), wide = Math.min(w / 396, h / 215);
+      const tall = Math.min(w / 195, h / 396), wide = Math.min(w / 396, h / 215);
       root.classList.toggle('wide', wide > tall);
       root.style.setProperty('--u', `${Math.max(0.8, Math.min(4, Math.max(tall, wide)))}px`);
     };

@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'sprites'
 hx = lambda s: tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
-PAL = {k: hx(v) for k, v in dict(k='141428', a='e05040', b='ff9078', d='982840', w='ffffff', t='c88848', y='f8d048', c='70c8ff', p='ff78b0', m='701830').items()}
+PAL = {k: hx(v) for k, v in dict(k='141428', a='ece8f0', b='e84838', d='b0a0c0', w='ffffff', t='d89848', y='f8dca0', c='70c8ff', p='ff78b0', m='701830').items()}
 HEAD = ["..ttt......ttt..", "..tyt......tyt..", ".bbbbbbbbbbbbbb."] + ["baaaaaaaaaaaaaad"] * 10 + [".dddddddddddddd."]
 # 12 x 9 face, laid over the body
 FACES = {
