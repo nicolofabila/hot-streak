@@ -84,8 +84,10 @@ function draw(c: CanvasRenderingContext2D, imgs: Record<Mascot, HTMLImageElement
     if (b.out && go > 0.6) { const f = (go - 0.6) / 0.4; if (f >= 1) continue; y -= f * 150; x += Math.sin(f * 9) * 10; frame = Math.floor(now / 80) % 2 ? 5 : 1; }
     if (b.place === 1 && !b.out && go >= 1) y -= Math.floor(now / 160) % 2 * 4;
     box('#2a1a2c48', x + 12, TOP + b.lane * LANE + LANE - 4, 32, 4);
-    c.save(); c.translate(Math.round(x) + (dir < 0 ? S : 0), Math.round(y)); c.scale(dir, 1);
+    c.save(); c.translate(Math.round(x), Math.round(y));
     c.drawImage(imgs[a.m], frame * S, 0, S, S, 0, 0, S, S); c.restore();
+    // they all face the crowd, so anyone pointing the wrong way gets a sign
+    if (dir < 0 && !b.out && !b.place) { const ax = Math.round(x) + 14, ay = Math.max(1, Math.round(y) - 13 - (Math.floor(now / 250) % 2) * 2); box(INK, ax, ay, 28, 13); box('#e0442c', ax + 1, ay + 1, 26, 11); for (let k = 0; k < 4; k++) box('#fffaf0', ax + 5 + k, ay + 6 - k, 1, 1 + k * 2); box('#fffaf0', ax + 9, ay + 5, 13, 3); }
     // stars over anyone who is down
     if (frame === 5 && !b.out) for (let i = 0; i < 3; i++) { const sx = x + 28 + Math.cos(now / 160 + i * 2.1) * 16, sy = y + 10 + Math.sin(now / 160 + i * 2.1) * 4; box(INK, sx - 2, sy - 1, 6, 4); box('#ffd840', sx - 1, sy, 4, 2); }
   }
