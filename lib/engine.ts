@@ -1,7 +1,7 @@
 // Pure game rules. No I/O here: the clock and the randomness are passed in.
-export const MASCOTS = ['snag', 'bee', 'berry', 'frog'] as const;
+export const MASCOTS = ['bear', 'burger', 'king', 'dolphin'] as const;
 export type Mascot = (typeof MASCOTS)[number];
-export const NAMES: Record<Mascot, string> = { snag: 'Snag', bee: 'Honey', berry: 'Jam', frog: 'Lily' };
+export const NAMES: Record<Mascot, string> = { bear: 'Dozer', burger: 'Patty', king: 'Reggie', dolphin: 'Squeak' };
 export type Level = 'easy' | 'hard';
 export type Rng = () => number;
 
@@ -161,8 +161,8 @@ export const PROPS = {
   twice: { text: 'Two finish on the same card', test: (r: Result) => r.steps.some((s) => s.notes.filter((n) => n.what === 'finish').length > 1) },
   falls: { text: 'There are four falls or more', test: (r: Result) => count(r, 'trip', 'bump') > 3 },
   lane: { text: 'The winner started in an outside lane', test: (r: Result) => [0, LANES - 1].includes(r.lineup.find((x) => x.m === r.order[0])!.lane) },
-  duel1: { text: 'Snag beats Honey', test: (r: Result) => beats(r, 'snag', 'bee') },
-  duel2: { text: 'Jam beats Lily', test: (r: Result) => beats(r, 'berry', 'frog') },
+  duel1: { text: 'Dozer beats Patty', test: (r: Result) => beats(r, 'bear', 'burger') },
+  duel2: { text: 'Reggie beats Squeak', test: (r: Result) => beats(r, 'king', 'dolphin') },
 };
 export type PropId = keyof typeof PROPS;
 export type Prop = { id: PropId; yes: number; no: number };

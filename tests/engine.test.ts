@@ -22,56 +22,56 @@ describe('cards', () => {
 
 describe('moving', () => {
   it('running into or through someone knocks them down', () => {
-    const r = [R('snag', 0, 3), R('bee', 0, 4), R('berry', 0, 6), R('frog', 1, 5)];
-    e.playCard(r, C('snag', 'run', 3), 0);
+    const r = [R('bear', 0, 3), R('burger', 0, 4), R('king', 0, 6), R('dolphin', 1, 5)];
+    e.playCard(r, C('bear', 'run', 3), 0);
     expect(r.map((x) => x.down)).toEqual([false, true, true, false]);
     expect(r[0].pos).toBe(6);
   });
   it('a second knock is the end, and takes the lowest open spot', () => {
-    const r = [R('snag', 0, 3), R('bee', 0, 4, { down: true }), R('berry', 1, 6, { down: true }), R('frog', 2, 5)];
-    e.playCard(r, C('snag', 'run', 1), 0);
+    const r = [R('bear', 0, 3), R('burger', 0, 4, { down: true }), R('king', 1, 6, { down: true }), R('dolphin', 2, 5)];
+    e.playCard(r, C('bear', 'run', 1), 0);
     expect([r[1].out, r[1].place]).toEqual([true, 4]);
-    e.playCard(r, C('berry', 'trip'), 0);
+    e.playCard(r, C('king', 'trip'), 0);
     expect([r[2].out, r[2].place]).toEqual([true, 3]);
   });
   it('the fallen crawl until they get up', () => {
-    const r = [R('bee', 0, 3, { down: true })];
-    e.playCard(r, C('bee', 'run', 4), 0);
+    const r = [R('burger', 0, 3, { down: true })];
+    e.playCard(r, C('burger', 'run', 4), 0);
     expect([r[0].pos, r[0].down]).toEqual([4, true]);
-    e.playCard(r, C('bee', 'spin'), 0);
-    e.playCard(r, C('bee', 'up'), 0);
+    e.playCard(r, C('burger', 'spin'), 0);
+    e.playCard(r, C('burger', 'up'), 0);
     expect([r[0].pos, r[0].down, r[0].dir]).toEqual([4, false, 1]);
   });
   it('turning round reverses everything, and off the back is out', () => {
-    const r = [R('bee', 0, 3)];
-    e.playCard(r, C('bee', 'spin'), 0);
-    e.playCard(r, C('bee', 'back', 2), 0);
+    const r = [R('burger', 0, 3)];
+    e.playCard(r, C('burger', 'spin'), 0);
+    e.playCard(r, C('burger', 'back', 2), 0);
     expect(r[0].pos).toBe(5);
-    e.playCard(r, C('bee', 'run', 3), 3);
+    e.playCard(r, C('burger', 'run', 3), 3);
     expect(r[0].out).toBe(true);
   });
   it('veering off the side is out', () => {
-    const r = [R('bee', 0, 3), R('frog', 3, 3)];
+    const r = [R('burger', 0, 3), R('dolphin', 3, 3)];
     e.playCard(r, C('all', 'left'), 0);
     expect([r[0].out, r[1].out, r[1].lane]).toEqual([true, false, 2]);
   });
   it('a star card goes to the next star ahead, or nowhere', () => {
-    const r = [R('bee', 0, 3)];
-    e.playCard(r, C('bee', 'star'), 0);
+    const r = [R('burger', 0, 3)];
+    e.playCard(r, C('burger', 'star'), 0);
     expect(r[0].pos).toBe(6);
     r[0].dir = -1;
-    e.playCard(r, C('bee', 'star'), 0);
-    e.playCard(r, C('bee', 'star'), 0);
+    e.playCard(r, C('burger', 'star'), 0);
+    e.playCard(r, C('burger', 'star'), 0);
     expect([r[0].pos, r[0].out]).toEqual([2, false]);
     Object.assign(r[0], { dir: 1, down: true });
-    e.playCard(r, C('bee', 'star'), 0);
+    e.playCard(r, C('burger', 'star'), 0);
     expect(r[0].pos).toBe(3);                          // crawling
     Object.assign(r[0], { pos: 11, down: false });
-    e.playCard(r, C('bee', 'star'), 0);
+    e.playCard(r, C('burger', 'star'), 0);
     expect(r[0].place).toBe(1);
   });
   it('crossing the line fills the podium from the top', () => {
-    const r = [R('bee', 0, 13), R('frog', 1, 12)];
+    const r = [R('burger', 0, 13), R('dolphin', 1, 12)];
     e.playCard(r, C('all', 'run', 2), 0);
     expect(r.map((x) => x.place)).toEqual([1, 2]);
   });
@@ -99,7 +99,7 @@ describe('betting', () => {
   it('refuses the wrong player and a side that is taken', () => {
     const { s, rng } = room(3);
     s.first = 1;
-    expect(() => e.act(s, 'p1', { type: 'bet', on: 'bee', bold: false }, 0, rng)).toThrow('not your turn');
+    expect(() => e.act(s, 'p1', { type: 'bet', on: 'burger', bold: false }, 0, rng)).toThrow('not your turn');
     s.bets.push({ owner: 'b1', prop: s.props[0].id, yes: true, bold: false, double: false, pays: [4, 0] });
     s.first = 2;
     while (s.players[e.bettor(s)].id !== 'p1') s.first = (s.first + 1) % 3;

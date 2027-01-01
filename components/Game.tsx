@@ -82,7 +82,7 @@ export function Game({ view, room, corner }: { view: View; room: Room; corner: R
     <div className="game">
       <section className="stage">
         <header>
-          <button type="button" className="burger" aria-label="Menu" onClick={() => setSheet('menu')}><i /><i /><i /></button>
+          <button type="button" className="menu-btn" aria-label="Menu" onClick={() => setSheet('menu')}><i /><i /><i /></button>
           <h1>Race {view.race}<em> of {RACES}</em></h1>{corner}
         </header>
         <div className={`chips n${Math.min(5, players.length > 5 ? Math.ceil(players.length / 2) : players.length)}`}>

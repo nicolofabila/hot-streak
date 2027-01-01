@@ -50,57 +50,69 @@ def person(a, y, who, flat):
     for side, x in ((-1, 21), (1, 30)):
         if flat: cross(a, x - 1, y + 5, 5); continue
         dab(a, 'ffffff', [x, y + 5, x + 4, y + 10])
-        look = {'snag': (2, 2), 'bee': (3, 2), 'berry': (2 - side, 3), 'frog': (2, 1)}[who]
+        look = {'bear': (2 - side, 3), 'burger': (2, 2), 'king': (3, 2), 'dolphin': (2, 1)}[who]
         dab(a, 'ink', [x + look[0], y + 5 + look[1], x + look[0] + 1, y + 7 + look[1]])
-        if who == 'berry': dab(a, '1c1020', [x, y + 5, x + 4, y + 6])      # not amused
-        if who == 'bee': dab(a, '1c1020', [x if side < 0 else x + 4, y + 5, x if side < 0 else x + 4, y + 5])
-        if who == 'frog': dab(a, 'ffffff', [x + 1, y + 4, x + 3, y + 4], [x + 1, y + 11, x + 3, y + 11])      # wide with panic
+        if who == 'bear': dab(a, '1c1020', [x, y + 5, x + 4, y + 6])      # not amused
+        if who == 'king': dab(a, '1c1020', [x if side < 0 else x + 4, y + 5, x if side < 0 else x + 4, y + 5])
+        if who == 'dolphin': dab(a, 'ffffff', [x + 1, y + 4, x + 3, y + 4], [x + 1, y + 11, x + 3, y + 11])      # wide with panic
 
-def snag(a, t, flat):
-    """Snag: a long sausage dog, standing up, with a bun round the waist."""
-    flop = round(math.sin(t) * 2)
-    box(a, 'f8c878', [9, 31, 46, 38], 4)
-    box(a, 'e09868', [14, 1, 41, 45], 11, shade=3)
-    for side, x in ((-1, 9), (1, 39)): box(a, '985840', [x, 4 + side * flop, x + 7, 24 + side * flop], 3, shade=2)
-    for x in (19, 33): dab(a, 'ink', [x, 5, x + 3, 9]); dab(a, 'ffffff', [x + 1, 6, x + 1, 6])
-    a.flat('ink', lambda d, c: d.rounded_rectangle([24, 7, 31, 11], 2, fill=c)); dab(a, 'ffffff', [26, 8, 27, 8])
-    person(a, 14, 'snag', flat)
-    box(a, 'd87850', [10, 33, 45, 36], 1, light=False, shade=0); box(a, 'f8c878', [8, 36, 47, 42], 3)
-    for k in range(8): dab(a, 'ffe850', [12 + k * 4, 33 + k % 2 * 2, 15 + k * 4, 34 + k % 2 * 2])
-
-def bee(a, t, flat):
-    """Honey: a long thin bee with felt wings."""
-    flap = round(math.sin(t * 2 + 1) * 2)
-    for b in ([3, 10 + flap, 17, 29 + flap], [38, 10 + flap, 52, 29 + flap]): ell(a, 'd8f0ff', b, shade=2)
-    for side in (-1, 1):
-        x = 27 + side * 6; a.limb('504058', [(x, 8), (x + side * 2, 4)], 2); ell(a, 'ff90b0', [x + side * 3 - 3, 0, x + side * 3 + 3, 6], shade=1, light=False)
-    box(a, 'ffd040', [14, 6, 41, 46], 12, shade=3)
-    for y, x in ((29, 14), (35, 14), (41, 18)): dab(a, '504058', [x, y, 55 - x, y + 2])
-    person(a, 11, 'bee', flat)
-
-def berry(a, t, flat):
-    """Jam: one of those long strawberries."""
-    a.shape('f05068', lambda d: (d.rounded_rectangle([13, 6, 42, 32], 9, fill=1), d.polygon([(13, 24), (42, 24), (36, 42), (32, 47), (23, 47), (19, 42)], fill=1)), shade=3)
-    for x, y in ((15, 17), (15, 26), (39, 17), (39, 26), (18, 33), (24, 32), (30, 32), (36, 33), (21, 39), (27, 37), (33, 39), (27, 43)): dab(a, 'ffe890', [x, y, x + 1, y + 2])
-    person(a, 14, 'berry', flat)
+def bear(a, t, flat):
+    """Dozer: a bear who was promised this was a nap."""
+    for x in (10, 34): ell(a, '7c4c34', [x, 3, x + 11, 14], shade=2); a.flat('e0a888', lambda d, c: d.ellipse([x + 3, 6, x + 8, 11], fill=c))
+    box(a, '7c4c34', [13, 5, 42, 46], 11, shade=3)
+    a.shape('78b8e8', lambda d: d.rounded_rectangle([13, 31, 42, 46], 7, fill=1), shade=3)          # pyjamas
+    for x in (17, 22, 32, 37): dab(a, 'f4f8ff', [x, 32, x + 1, 44])
+    poly(a, 'f4f8ff', [(20, 31), (35, 31), (28, 36), (27, 36)], shade=0, light=False)
+    for y in (39, 43): dab(a, 'ffd040', [27, y, 28, y + 1])
+    a.flat('d8a888', lambda d, c: d.rounded_rectangle([22, 8, 33, 13], 2, fill=c)); dab(a, 'ink', [26, 9, 29, 10], [27, 11, 28, 11])      # snout
+    for x in (18, 34): dab(a, 'ink', [x, 10, x + 3, 10], [x, 9, x, 9], [x + 3, 9, x + 3, 9])        # the costume is asleep too
+    person(a, 15, 'bear', flat)
     sway = round(math.sin(t))
-    poly(a, '68c060', [(11, 9), (17, 4), (24, 3), (32, 3), (38, 4), (44, 9), (39, 9), (36, 14), (32, 9), (28, 13), (23, 9), (19, 14), (16, 9)], shade=2, light=False)
-    a.limb('68c060', [(28, 4), (30 + sway, 1)], 3)
+    poly(a, '78b8e8', [(20, 6), (22, 1), (30, 0), (40, 2), (46, 9 + sway), (43, 11 + sway), (37, 6), (35, 6)], shade=2, light=False)
+    box(a, 'f4f8ff', [19, 5, 36, 7], 1, shade=0, light=False); ell(a, 'f4f8ff', [42, 9 + sway, 48, 15 + sway], shade=1, light=False)
 
-def frog(a, t, flat):
-    """Lily: a lanky frog in a flower crown."""
-    for x in (12, 32):
-        ell(a, '60c068', [x, 0, x + 11, 12], shade=2)
-        fe = [x + 2, 2, x + 9, 9]; a.flat('ffffff', lambda d, c: d.ellipse(fe, fill=c)); dab(a, 'ink', [x + 4, 4, x + 7, 7]); dab(a, 'ffffff', [x + 4, 4, x + 4, 4])
-    box(a, '60c068', [13, 7, 42, 46], 11, shade=3)
-    a.flat('d8f4b0', lambda d, c: d.rounded_rectangle([19, 31, 35, 45], 6, fill=c))
-    person(a, 14, 'frog', flat)
-    for x, c in ((21, 'ffa8c8'), (27, 'ffffff'), (33, 'ffa8c8')):          # the crown
-        dab(a, 'ink', [x - 2, 8, x + 3, 12], [x - 1, 7, x + 2, 13]); dab(a, c, [x - 1, 9, x + 2, 11], [x, 8, x + 1, 12]); dab(a, 'ffd040', [x, 10, x + 1, 10])
+def burger(a, t, flat):
+    """Patty: a triple stack that should have been a salad."""
+    wob = round(math.sin(t))
+    box(a, 'e8a048', [14, 41, 41, 47], 3, shade=3)                         # bottom bun
+    box(a, '804830', [12, 37, 43, 41], 2); box(a, 'f05848', [14 + wob, 34, 41 + wob, 37], 1, light=False); box(a, '804830', [12, 30, 43, 34], 2)
+    poly(a, 'ffd840', [(13, 29), (42, 29), (38, 32), (34, 36), (30, 32), (24, 32), (20, 35), (17, 32)], shade=2, light=False)      # melted cheese
+    a.shape('78c850', lambda d: [d.ellipse([10 + q * 6, 25 + (q + 1) % 2, 17 + q * 6, 30 + (q + 1) % 2], fill=1) for q in range(5)], shade=2, light=False)
+    a.limb('fff0d0', [(28, 5), (28, 0)], 1)                                 # a flag on a toothpick
+    poly(a, 'f05848', [(30, 0), (39, 0), (36, 2), (39, 5), (30, 5)], shade=0, light=False)
+    a.shape('e09840', lambda d: (d.pieslice([10, 4, 45, 42], 180, 360, fill=1), d.rounded_rectangle([10, 20, 45, 27], 3, fill=1)), shade=3)      # top bun
+    for x, y in ((20, 8), (26, 6), (33, 7), (14, 15), (39, 14), (13, 21), (40, 21)): dab(a, 'fff8e0', [x, y, x + 1, y + 1])
+    person(a, 11, 'burger', flat)
 
-PEOPLE = {'snag': ('f4c8a0', '805038'), 'bee': ('a86c48', '382030'), 'berry': ('f8d0b0', 'c86830'), 'frog': ('dca070', '302838')}      # skin, hair
-# who: (drawing, sleeves, socks, trainers)
-CAST = {'snag': (snag, 'e09868', 'ffffff', 'f05848'), 'bee': (bee, '504058', 'ffd040', '504058'), 'berry': (berry, 'f05068', '68c060', 'ffffff'), 'frog': (frog, '60c068', 'ff90b0', 'ffd040')}
+def king(a, t, flat):
+    """Reggie: king of a cardboard castle, in a paper crown."""
+    poly(a, '289090', [(18, 24), (37, 24), (44, 46), (11, 46)], shade=4)   # robe, all stars
+    for x, y in ((16, 40), (37, 38), (20, 33), (34, 44), (25, 43)): dab(a, 'ffe070', [x, y, x + 2, y], [x + 1, y - 1, x + 1, y + 1])
+    box(a, '289090', [15, 9, 40, 32], 9, shade=3)
+    sway = round(math.sin(t))
+    a.shape('fff8f0', lambda d: (d.rounded_rectangle([15, 20, 40, 32], 6, fill=1), d.polygon([(18, 28), (37, 28), (31 + sway, 43), (26 + sway, 43)], fill=1)), shade=2)      # a beard of cotton wool
+    for x, y in ((21, 33), (30, 32), (26, 36), (29, 39)): dab(a, 'd0c8d8', [x, y, x + 2, y])
+    person(a, 13, 'king', flat)
+    a.shape('fff8f0', lambda d: (d.ellipse([20, 26, 28, 31], fill=1), d.ellipse([27, 26, 35, 31], fill=1)), shade=0, light=False)     # moustache
+    poly(a, 'ff88b0', [(15, 11), (15, 1), (20, 6), (24, 0), (28, 5), (32, 0), (36, 6), (41, 1), (41, 11)], shade=3)
+    for x, c in ((18, 'ffe070'), (23, '80e0f0'), (28, 'ffe070'), (33, '80e0f0'), (37, 'ffe070')): dab(a, c, [x, 8, x + 1, 9])
+
+def dolphin(a, t, flat):
+    """Squeak: a dolphin on dry land, which explains the eyes."""
+    wag = round(math.sin(t) * 2)
+    poly(a, '4888d0', [(28, 38), (8, 42 + wag), (5, 48 + wag), (16, 47), (28, 44), (40, 47), (51, 48 - wag), (48, 42 - wag)], shade=2, light=False)     # tail
+    poly(a, '4888d0', [(38, 15), (48, 18), (50, 26), (40, 27)], shade=2, light=False)      # fin
+    box(a, '58a0e8', [14, 4, 41, 46], 12, shade=3)
+    a.flat('e8f8ff', lambda d, c: d.rounded_rectangle([20, 30, 35, 45], 6, fill=c))
+    for x in (17, 35): dab(a, 'ink', [x, 8, x + 2, 11]); dab(a, 'ffffff', [x, 8, x, 9])
+    person(a, 15, 'dolphin', flat)
+    a.shape('78b8f0', lambda d: d.rounded_rectangle([21, 8, 34, 15], 3, fill=1), shade=2, light=False); dab(a, 'ink', [23, 12, 32, 12], [22, 11, 22, 11], [33, 11, 33, 11])      # beak
+    for x, h in ((24, 1), (31, 1), (27, 0)): dab(a, 'c8f0ff', [x, h + abs(wag) // 2, x + 1, h + 2])        # spray
+    poly(a, 'ff6858', [(17, 31), (38, 31), (28, 38), (27, 38)], shade=2, light=False); box(a, 'ff6858', [26, 35, 29, 39], 1, shade=1, light=False)      # neckerchief
+
+PEOPLE = {'bear': ('f8d0b0', 'c86830'), 'burger': ('a86c48', '382030'), 'king': ('f4c8a0', '805038'), 'dolphin': ('dca070', '302838')}      # skin, leg hair
+# who: (drawing, sleeves, socks, shoes)
+CAST = {'bear': (bear, '78b8e8', 'ffd040', 'ff90b0'), 'burger': (burger, 'f0b058', 'f05848', 'ffffff'), 'king': (king, '289090', 'ffffff', '8858c8'), 'dolphin': (dolphin, '58a0e8', 'ffffff', 'ffd040')}
 
 def frame(name, pose):
     """pose 0 to 3 waddles toward you, 4 stands, 5 is flat out."""
@@ -112,7 +124,7 @@ def frame(name, pose):
         box(a, shoe, [x - 4 + (side > 0), 50 - up, x + 3 + (side > 0), 53 - up], 1, shade=2)
     def arm(side):
         y = 31 + round(side * sw * 3); x = 27.5 + side * 20
-        if name == 'bee': y += 2
+        if name == 'king': y += 2
         a.limb(sleeve, [(round(27.5 + side * 13), 31), (round(27.5 + side * 17), y - 1)], 5)
         box(a, skin, [round(x - 2.5), y - 7, round(x + 2), y - 1], 2, shade=1, light=False); dab(a, 'ink', [round(x), y - 7, round(x), y - 6])
     body(a, t if run else .6, pose == 5)
@@ -134,13 +146,13 @@ if __name__ == '__main__':
         for y in range(h):
             for x in range(w): im.putpixel((x, y), rgb('ffd048' if int((math.atan2(y - cy, x - cx) + math.pi) / math.pi * 12) % 2 else 'ffb830') + (255,))
         return im
-    icon = rays(60, 60, 30, 34); icon.alpha_composite(frame('bee', 0), (2, 3))
+    icon = rays(60, 60, 30, 34); icon.alpha_composite(frame('burger', 0), (2, 3))
     icon.resize((480, 480), 0).save(ROOT / 'app' / 'icon.png'); icon.resize((180, 180), 0).save(ROOT / 'app' / 'apple-icon.png')
     # link preview: 300 x 157.5, four times over
     im = rays(300, 158, 150, 100); d = ImageDraw.Draw(im)
     d.rectangle([0, 112, 300, 158], fill=rgb('d85038') + (255,))
     for y in (111, 127, 143): d.line([0, y, 300, y], fill=rgb('fff6e0') + (255,))
-    for m, x, y in (('snag', 20, 82), ('bee', 90, 96), ('berry', 160, 82), ('frog', 224, 96)): im.alpha_composite(frame(m, 0), (x, y))
+    for m, x, y in (('bear', 20, 82), ('burger', 90, 96), ('king', 160, 82), ('dolphin', 224, 96)): im.alpha_composite(frame(m, 0), (x, y))
     im = im.resize((1200, 632), 0).crop((0, 0, 1200, 630)); d = ImageDraw.Draw(im)
     from fontTools.ttLib import TTFont
     f = TTFont(ROOT / 'public/fonts/jersey.woff2'); f.flavor = None; path = tempfile.mktemp('.ttf'); f.save(path)
