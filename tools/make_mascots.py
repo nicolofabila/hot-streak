@@ -1,6 +1,6 @@
 """Draws the four mascots, the app icon and the link preview. Run: python3 tools/make_mascots.py (needs Pillow, fonttools, brotli).
 
-Each is a cute costume with a face hole, and a grown adult very visibly inside it."""
+Each is a cute costume with a face hole, and somebody's eyes looking out of the dark inside."""
 import math, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -43,73 +43,59 @@ def dab(a, c, *boxes):
 def cross(a, x, y, n=5, c='ffffff'):
     for k in range(n): dab(a, c, [x + k, y + k, x + k + 1, y + k], [x + n - 1 - k, y + k, x + n - k, y + k])
 def person(a, y, who, flat):
-    """The face hole, 22 by 20, and whoever is stuck in it."""
-    skin, hair = PEOPLE[who]; dark = ''.join(f'{v:02x}' for v in mix(rgb(skin), (110, 30, 40), .35))
-    a.flat('ink', lambda d, c: d.rounded_rectangle([16, y - 1, 39, y + 20], 9, fill=c))
-    a.flat(skin, lambda d, c: d.rounded_rectangle([17, y, 38, y + 19], 8, fill=c))
-    if who == 'bee':                                                       # a fringe
-        dab(a, hair, [21, y, 34, y + 2], [19, y + 2, 24, y + 4], [31, y + 2, 36, y + 4], [18, y + 4, 19, y + 9], [36, y + 4, 37, y + 9])
-    elif who == 'berry':                                                   # a big beard
-        a.flat(hair, lambda d, c: d.rounded_rectangle([17, y + 10, 38, y + 19], 7, fill=c)); dab(a, skin, [21, y + 9, 34, y + 11]); dab(a, hair, [17, y + 7, 18, y + 12], [37, y + 7, 38, y + 12], [22, y + 11, 33, y + 12])
-    elif who == 'frog': dab(a, hair, [20, y, 35, y + 1], [18, y + 2, 30, y + 3], [18, y + 4, 24, y + 4])
-    else: dab(a, hair, [25, y, 27, y + 2], [28, y, 29, y + 3], [30, y, 30, y + 1])      # one last tuft
-    for x in (21, 31):                                                     # eyes and brows
-        if flat: cross(a, x, y + 5, 4, 'ink'); continue
-        dab(a, 'ffffff', [x, y + 6, x + 3, y + 9]); dab(a, 'ink', [x + 1, y + 7, x + 2, y + 9])
-        if who != 'bee': dab(a, hair, [x - 1, y + 4, x + 4, y + 4])
-    if who == 'frog':                                                      # glasses
-        for x in (19, 29): dab(a, 'ink', [x, y + 4, x + 7, y + 4], [x, y + 11, x + 7, y + 11], [x, y + 4, x, y + 11], [x + 7, y + 4, x + 7, y + 11])
-        dab(a, 'ink', [27, y + 6, 28, y + 6])
-    dab(a, dark, [27, y + 9, 28, y + 11], [26, y + 11, 26, y + 11])        # nose
-    if who != 'frog': dab(a, 'f08880', [18, y + 10, 20, y + 11], [35, y + 10, 37, y + 11])
-    m = y + 14
-    if flat: dab(a, '702030', [25, m - 1, 30, m + 2])
-    elif who == 'snag': dab(a, '702030', [22, m - 1, 33, m + 2]); dab(a, 'ffffff', [23, m - 1, 32, m])            # having the time of his life
-    elif who == 'bee': dab(a, '902840', [24, m, 31, m], [23, m - 1, 23, m - 1], [32, m - 1, 32, m - 1])           # polite smile
-    elif who == 'berry': dab(a, '702030', [24, m, 31, m + 2]); dab(a, 'ffffff', [25, m, 30, m])
-    else: dab(a, 'ink', [23, m, 32, m + 2]); dab(a, 'ffffff', [24, m, 25, m + 2], [27, m, 28, m + 2], [30, m, 31, m + 2])      # gritted teeth
+    """The face hole, 18 by 15: pitch dark, with a pair of eyes looking out."""
+    a.flat('ink', lambda d, c: d.rounded_rectangle([18, y - 1, 37, y + 15], 7, fill=c))
+    a.flat('1c1020', lambda d, c: d.rounded_rectangle([19, y, 36, y + 14], 6, fill=c))
+    dab(a, '483858', [23, y + 1, 32, y + 1])                               # a little light on the rim
+    for side, x in ((-1, 21), (1, 30)):
+        if flat: cross(a, x - 1, y + 5, 5); continue
+        dab(a, 'ffffff', [x, y + 5, x + 4, y + 10])
+        look = {'snag': (2, 2), 'bee': (3, 2), 'berry': (2 - side, 3), 'frog': (2, 1)}[who]
+        dab(a, 'ink', [x + look[0], y + 5 + look[1], x + look[0] + 1, y + 7 + look[1]])
+        if who == 'berry': dab(a, '1c1020', [x, y + 5, x + 4, y + 6])      # not amused
+        if who == 'bee': dab(a, '1c1020', [x if side < 0 else x + 4, y + 5, x if side < 0 else x + 4, y + 5])
+        if who == 'frog': dab(a, 'ffffff', [x + 1, y + 4, x + 3, y + 4], [x + 1, y + 11, x + 3, y + 11])      # wide with panic
 
 def snag(a, t, flat):
-    """Snag: a sausage dog puppy in a bun."""
+    """Snag: a long sausage dog, standing up, with a bun round the waist."""
     flop = round(math.sin(t) * 2)
-    box(a, 'd87850', [3, 33, 52, 40], 4, light=False); box(a, 'f8c878', [7, 29, 48, 38], 5)
-    box(a, 'e09868', [10, 1, 45, 36], 13, shade=3)
-    for side, x in ((-1, 5), (1, 42)): box(a, '985840', [x, 4 + side * flop, x + 8, 23 + side * flop], 4, shade=2)
-    for x in (17, 34): dab(a, 'ink', [x, 5, x + 3, 9]); dab(a, 'ffffff', [x + 1, 6, x + 1, 6])
+    box(a, 'f8c878', [9, 31, 46, 38], 4)
+    box(a, 'e09868', [14, 1, 41, 45], 11, shade=3)
+    for side, x in ((-1, 9), (1, 39)): box(a, '985840', [x, 4 + side * flop, x + 7, 24 + side * flop], 3, shade=2)
+    for x in (19, 33): dab(a, 'ink', [x, 5, x + 3, 9]); dab(a, 'ffffff', [x + 1, 6, x + 1, 6])
     a.flat('ink', lambda d, c: d.rounded_rectangle([24, 7, 31, 11], 2, fill=c)); dab(a, 'ffffff', [26, 8, 27, 8])
     person(a, 14, 'snag', flat)
-    box(a, 'd87850', [8, 35, 47, 39], 2, light=False, shade=0); box(a, 'f8c878', [6, 38, 49, 45], 4)
-    for k in range(9): dab(a, 'ffe850', [10 + k * 4, 35 + k % 2 * 2, 13 + k * 4, 36 + k % 2 * 2])
+    box(a, 'd87850', [10, 33, 45, 36], 1, light=False, shade=0); box(a, 'f8c878', [8, 36, 47, 42], 3)
+    for k in range(8): dab(a, 'ffe850', [12 + k * 4, 33 + k % 2 * 2, 15 + k * 4, 34 + k % 2 * 2])
 
 def bee(a, t, flat):
-    """Honey: a bumblebee with felt wings."""
+    """Honey: a long thin bee with felt wings."""
     flap = round(math.sin(t * 2 + 1) * 2)
-    for b in ([0, 11 + flap, 16, 28 + flap], [39, 11 + flap, 55, 28 + flap]): ell(a, 'd8f0ff', b, shade=2)
+    for b in ([3, 10 + flap, 17, 29 + flap], [38, 10 + flap, 52, 29 + flap]): ell(a, 'd8f0ff', b, shade=2)
     for side in (-1, 1):
-        x = 27 + side * 8; a.limb('504058', [(x, 9), (x + side * 2, 4)], 2); ell(a, 'ff90b0', [x + side * 3 - 3, 0, x + side * 3 + 3, 6], shade=1, light=False)
-    ell(a, 'ffd040', [7, 6, 48, 46], shade=4)
-    for y in (36, 41):                                                     # stripes that follow the tummy
-        for q in range(y, y + 3): h = round(20 * math.sqrt(max(0, 1 - ((q - 26) / 20) ** 2))); dab(a, '504058', [28 - h, q, 27 + h, q])
-    person(a, 13, 'bee', flat)
+        x = 27 + side * 6; a.limb('504058', [(x, 8), (x + side * 2, 4)], 2); ell(a, 'ff90b0', [x + side * 3 - 3, 0, x + side * 3 + 3, 6], shade=1, light=False)
+    box(a, 'ffd040', [14, 6, 41, 46], 12, shade=3)
+    for y, x in ((29, 14), (35, 14), (41, 18)): dab(a, '504058', [x, y, 55 - x, y + 2])
+    person(a, 11, 'bee', flat)
 
 def berry(a, t, flat):
-    """Jam: a strawberry. A very large strawberry."""
-    a.shape('f05068', lambda d: (d.rounded_rectangle([7, 7, 48, 32], 11, fill=1), d.polygon([(7, 24), (48, 24), (38, 43), (33, 46), (22, 46), (17, 43)], fill=1)), shade=4)
-    for x, y in ((11, 17), (11, 26), (43, 17), (42, 26), (15, 34), (21, 38), (27, 41), (33, 38), (39, 34)): dab(a, 'ffe890', [x, y, x + 1, y + 2])
+    """Jam: one of those long strawberries."""
+    a.shape('f05068', lambda d: (d.rounded_rectangle([13, 6, 42, 32], 9, fill=1), d.polygon([(13, 24), (42, 24), (36, 42), (32, 47), (23, 47), (19, 42)], fill=1)), shade=3)
+    for x, y in ((15, 17), (15, 26), (39, 17), (39, 26), (18, 33), (24, 32), (30, 32), (36, 33), (21, 39), (27, 37), (33, 39), (27, 43)): dab(a, 'ffe890', [x, y, x + 1, y + 2])
     person(a, 14, 'berry', flat)
     sway = round(math.sin(t))
-    poly(a, '68c060', [(8, 9), (13, 4), (24, 3), (32, 3), (43, 4), (48, 9), (41, 9), (38, 14), (33, 9), (28, 13), (23, 9), (18, 14), (15, 9)], shade=2, light=False)
+    poly(a, '68c060', [(11, 9), (17, 4), (24, 3), (32, 3), (38, 4), (44, 9), (39, 9), (36, 14), (32, 9), (28, 13), (23, 9), (19, 14), (16, 9)], shade=2, light=False)
     a.limb('68c060', [(28, 4), (30 + sway, 1)], 3)
 
 def frog(a, t, flat):
-    """Lily: a frog in a flower crown."""
-    for x in (8, 34):
-        ell(a, '60c068', [x, 0, x + 13, 13], shade=2)
-        fe = [x + 3, 3, x + 10, 10]; a.flat('ffffff', lambda d, c: d.ellipse(fe, fill=c)); dab(a, 'ink', [x + 5, 5, x + 8, 8]); dab(a, 'ffffff', [x + 5, 5, x + 5, 5])
-    a.shape('60c068', lambda d: (d.ellipse([5, 7, 50, 38], fill=1), d.ellipse([9, 18, 46, 46], fill=1)), shade=4)
-    a.flat('d8f4b0', lambda d, c: d.ellipse([15, 32, 40, 45], fill=c))
+    """Lily: a lanky frog in a flower crown."""
+    for x in (12, 32):
+        ell(a, '60c068', [x, 0, x + 11, 12], shade=2)
+        fe = [x + 2, 2, x + 9, 9]; a.flat('ffffff', lambda d, c: d.ellipse(fe, fill=c)); dab(a, 'ink', [x + 4, 4, x + 7, 7]); dab(a, 'ffffff', [x + 4, 4, x + 4, 4])
+    box(a, '60c068', [13, 7, 42, 46], 11, shade=3)
+    a.flat('d8f4b0', lambda d, c: d.rounded_rectangle([19, 31, 35, 45], 6, fill=c))
     person(a, 14, 'frog', flat)
-    for x, c in ((20, 'ffa8c8'), (27, 'ffffff'), (34, 'ffa8c8')):          # the crown
+    for x, c in ((21, 'ffa8c8'), (27, 'ffffff'), (33, 'ffa8c8')):          # the crown
         dab(a, 'ink', [x - 2, 8, x + 3, 12], [x - 1, 7, x + 2, 13]); dab(a, c, [x - 1, 9, x + 2, 11], [x, 8, x + 1, 12]); dab(a, 'ffd040', [x, 10, x + 1, 10])
 
 PEOPLE = {'snag': ('f4c8a0', '805038'), 'bee': ('a86c48', '382030'), 'berry': ('f8d0b0', 'c86830'), 'frog': ('dca070', '302838')}      # skin, hair
@@ -121,13 +107,13 @@ def frame(name, pose):
     body, sleeve, sock, shoe = CAST[name]; skin, hair = PEOPLE[name]
     a = Art(); run = pose < 4; t = pose * math.pi / 2; sw = math.sin(t) if run else 0
     for side in (-1, 1):                                                   # bare shins, odd socks, trainers
-        x = 27 + side * 8; up = max(0, round(side * sw * 4))
+        x = 27 + side * 6; up = max(0, round(side * sw * 4))
         a.limb(skin, [(x, 42), (x, 50 - up)], 5); dab(a, hair, [x - 1, 47 - up, x - 1, 47 - up]); dab(a, sock, [x - 2, 48 - up, x + 2, 50 - up])
-        box(a, shoe, [x - 4, 50 - up, x + 4, 53 - up], 1, shade=2)
+        box(a, shoe, [x - 4 + (side > 0), 50 - up, x + 3 + (side > 0), 53 - up], 1, shade=2)
     def arm(side):
-        y = 31 + round(side * sw * 3); x = 27.5 + side * 24
+        y = 31 + round(side * sw * 3); x = 27.5 + side * 20
         if name == 'bee': y += 2
-        a.limb(sleeve, [(round(27.5 + side * 17), 31), (round(27.5 + side * 21), y - 1)], 6)
+        a.limb(sleeve, [(round(27.5 + side * 13), 31), (round(27.5 + side * 17), y - 1)], 5)
         box(a, skin, [round(x - 2.5), y - 7, round(x + 2), y - 1], 2, shade=1, light=False); dab(a, 'ink', [round(x), y - 7, round(x), y - 6])
     body(a, t if run else .6, pose == 5)
     arm(-1); arm(1)
