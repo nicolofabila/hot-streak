@@ -7,7 +7,7 @@ It plays in the style of the board game Hot Streak, with its own name, character
 
 1. In Vercel, choose **Add New > Project** and import this repository. The default settings are fine.
 2. In the project, open **Storage**, add **Upstash for Redis** from the Marketplace and connect it to the project.
-   This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work).
+   This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work, with any prefix).
 3. **Redeploy**, so the site picks up those settings.
 
 Without the database the site loads, but creating a room shows a message asking for it.
